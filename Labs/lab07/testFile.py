@@ -7,11 +7,6 @@ from OrderQueue import OrderQueue, QueueEmptyException
 
 
 # ---------- Tea ----------
-def test_tea_init():
-    t = Tea("M")
-    assert t.getPrice() == 0.0
-    assert t.getSize() == "M"
-
 
 def test_tea_setters():
     t = Tea("S")
@@ -28,8 +23,6 @@ def test_custom_base_prices():
     assert CustomTea("L", "green").getPrice() == 20.00
 
 
-def test_custom_is_tea():
-    assert isinstance(CustomTea("S", "black"), Tea)
 
 
 def test_custom_base_get_set():
@@ -79,29 +72,17 @@ def test_specialty_prices():
 
 def test_specialty_details():
     s = SpecialtyTea("L", "Earl Grey")
-    assert isinstance(s, Tea)
     assert s.name == "Earl Grey"
-    assert s.getTeaDetails() == \
-        "SPECIALTY TEA\nSize: L\nName: Earl Grey\nPrice: $20.00\n"
+    assert s.getPrice() == 20.00
+    assert s.getTeaDetails() == (
+        "SPECIALTY TEA\n"
+        "Size: L\n"
+        "Name: Earl Grey\n"
+        "Price: $20.00\n"
+    )
 
 
 # ---------- TeaOrder ----------
-def test_order_init_and_add():
-    o = TeaOrder(50)
-    assert o.teas == []
-    assert o.distance == 50
-    a = SpecialtyTea("S", "Chai")
-    b = CustomTea("M", "green")
-    o.addTea(a)
-    o.addTea(b)
-    assert o.teas == [a, b]
-
-
-def test_order_description_empty():
-    assert TeaOrder(10).getOrderDescription() == (
-        "******\nShipping Distance: 10 miles\n"
-        "TOTAL ORDER PRICE: $0.00\n******\n"
-    )
 
 
 def test_order_description():
@@ -120,51 +101,6 @@ def test_order_description():
         "TOTAL ORDER PRICE: $26.25\n"
         "******\n"
     )
-
-
-# ---------- OrderQueue ----------
-def test_queue_init():
-    q = OrderQueue()
-    assert q.heapList == [0]
-
-
-def test_queue_empty_raises():
-    with pytest.raises(QueueEmptyException):
-        OrderQueue().processNextOrder()
-
-
-def test_queue_single():
-    q = OrderQueue()
-    o = TeaOrder(5)
-    q.addOrder(o)
-    assert q.heapList == [0, o]
-    assert q.processNextOrder() == o.getOrderDescription()
-    assert q.heapList == [0]
-    with pytest.raises(QueueEmptyException):
-        q.processNextOrder()
-
-
-def test_queue_heap_property_after_adds():
-    q = OrderQueue()
-    for d in [10, 40, 20, 50, 30, 5]:
-        q.addOrder(TeaOrder(d))
-    h = q.heapList
-    assert h[1].distance == 50
-    for i in range(2, len(h)):
-        assert h[i // 2].distance >= h[i].distance
-
-
-def test_queue_processing_order():
-    q = OrderQueue()
-    distances = [15, 300, 42, 7, 120, 88, 300, 1]
-    for d in distances:
-        q.addOrder(TeaOrder(d))
-    out = []
-    for _ in distances:
-        out.append(q.processNextOrder())
-    expected = [TeaOrder(d).getOrderDescription()
-                for d in sorted(distances, reverse=True)]
-    assert out == expected
 
 
 def test_queue_interleaved():

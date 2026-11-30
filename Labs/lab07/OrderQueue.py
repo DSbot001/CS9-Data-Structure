@@ -16,6 +16,8 @@ class OrderQueue:
                 self.heapList[i] = self.heapList[parent]
                 self.heapList[parent] = temp
 
+            i = parent
+
     def addOrder(self, teaOrder):
         self.heapList.append(teaOrder)
         self.currentSize += 1
